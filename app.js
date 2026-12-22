@@ -135,8 +135,10 @@ module.exports.csvToObj = function(data, param1, param2)
 			let auxArr = [];
 			for (let j = 0; j < data.length; j++)
 			{
-				data[j] = data[j].sort(compareObjectArray(constantsIndexes[constantOrder[i].key], description[constantOrder[i].key].type));
-				auxArr.push(split(data[j], constantsIndexes[constantOrder[i].key]));
+				const constantOrderType = description[constantOrder[i].key].type;
+				const constantOredrIndex = constantsIndexes[constantOrder[i].key];
+				data[j] = data[j].sort(compareObjectArray(constantOredrIndex, constantOrderType));
+				auxArr.push(split(data[j], constantOredrIndex, constantOrderType));
 			}
 			data = arrayConcat(auxArr);
 		}
@@ -152,13 +154,13 @@ module.exports.csvToObj = function(data, param1, param2)
 			}
 			return out;
 		}
-		function split(data, columnIndex) //Splits array to blocks with equal values in specified column
+		function split(data, columnIndex, columnType) //Splits array to blocks with equal values in specified column
 		{
 			let out = [];
 			let flag = true;
 			let index = 0;
 			let row = data[0];
-			let keyValue = row[columnIndex];
+			let keyValue = convertToType(row[columnIndex], columnType);
 			let keyValueOld = keyValue;
 			while (flag)
 			{
@@ -173,7 +175,7 @@ module.exports.csvToObj = function(data, param1, param2)
 						break;
 					}
 					row = data[index];
-					keyValue = row[columnIndex];
+					keyValue = convertToType(row[columnIndex], columnType);
 				}
 				out.push(auxArr);
 				if (flag) keyValueOld = keyValue;
