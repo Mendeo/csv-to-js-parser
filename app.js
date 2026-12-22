@@ -549,7 +549,7 @@ module.exports.objToCsv = function(obj, delimiter, rowDelimiter)
 	{
 		if (val.indexOf('"') === -1)
 		{
-			if (val.indexOf(delimiter) === -1 && val.indexOf('\n') === -1) return val;
+			if (val.indexOf(delimiter) === -1 && val.indexOf('\n') === -1 && val.indexOf('\r') === -1)  return val;
 		}
 		else
 		{
