@@ -9,6 +9,8 @@ npm i csv-to-js-parser
 
 ## Example
 
+The examples below show the resulting values. JavaScript object property order is not significant and may differ from the order shown.
+
 ### csvToObj function
 Suppose we have a table with customers and the goods they ordered in the store (Table 1).
 
@@ -20,7 +22,7 @@ Suppose we have a table with customers and the goods they ordered in the store (
 |      1      |      Bob      |        0        |      2     |    monitor   |  400  |  false |
 |      1      |      Bob      |        0        |      3     | mobile phone |  970  |  true  |
 |      1      |      Bob      |        0        |      4     |     mouse    |   7   |  true  |
-|      2      |      lice     |        1        |      5     |    laptop    |  1200 |  true  |
+|      2      |     Alice     |        1        |      5     |    laptop    |  1200 |  true  |
 |      2      |     Alice     |        1        |      4     |     mouse    |   7   |  false |
 |      3      |      Eve      |        1        |      6     |  microphone  |   20  |  true  |
 |      3      |      Eve      |        1        |      7     |    router    |  105  |  false |
@@ -88,17 +90,17 @@ let obj = csvToObj(data, ';', description);
 The csvToObj function accepts the following parameters:
 * data: csv table as a string.
 
-* delimeter [optional]: column separator in the input table. If not specified, then the default is comma ",".
+* delimiter [optional]: column separator in the input table. If not specified, then the default is comma ",".
 
 * description [optional]: description of the input table.
 
 The description object describes the input table:
 * type: describes the type of column values. Three options are supported: "number", "string" and "boolean".
-* group: the order of grouping. Have to be set only for the columns that need to be grouped. There must be at least one such column. The values of this property indicate the order in which the columns should be grouped. For example columns with "group: 1" are grouped first, then columns with "group: 2" are grouped inside the first grouping and so on. You can perceive the group property in the same way as a "Group By" construct in SQL.
+* group: the order of grouping. Have to be set only for the columns that need to be grouped. There must be at least one such column. The values of this property indicate the order in which the columns should be grouped in ascending order. For example columns with "group: 1" are grouped first, then columns with "group: 2" are grouped inside the first grouping and so on. You can perceive the group property in the same way as a "Group By" construct in SQL.
 
 If the description parameter is not specified, then a string type is assigned to all columns of the input table and grouping is performed by all columns. This means that each row of the input table will be converted to a separate JavaScript object.
 
-The  delimeter and description parameters can be set in a different order: first description, then delimeter.
+The delimiter and description parameters can be set in a different order: first description, then delimiter.
 
 Consider another example where you can better see how grouping works. Let the input data be table 2.
 
@@ -138,7 +140,7 @@ const description =
 };
 ```
 
-The output from csvToObj founction will be as follows:
+The output from csvToObj function will be as follows:
 
 ```javascript
 [
@@ -187,10 +189,10 @@ obj = combineArrays(obj, 'products', ['product_id', 'product', 'price', 'closed'
 ```
 
 The combineArrays function takes the following parameters:
-* obj: input object (usually from csvToObj).
+* obj: input array of objects (usually returned by csvToObj).
 * newKey: the name of the property in which the arrays will be combined.
-* arrayKeys: the names of the properties in the input object that are arrays.
-* newArrayKeys [optional]: if specified: the names of properties that override properties from arrayKeys, i.e. the output object will have newArrayKeys properties instead of arrayKeys properties.
+* arrayKeys: the names of the array properties in each input object.
+* newArrayKeys [optional]: the names of the corresponding properties inside the objects in the combined array. If omitted, arrayKeys are used.
 
 The result of the combineArrays function for example from table 1 is shown below:
 
@@ -289,10 +291,10 @@ obj = separateArrays(obj, 'products', ['product_id', 'name', 'price', 'closed'],
 
 In this function, parameters are similar to those used in combineArrays:
 
-* obj: input object (usually from combineArrays).
-* objArrayKey: name of the property where the arrays are combined.
-* arrayKeys: names of properties in the input object to convert it to separate arrays .
-* newArrayKeys [optional]: if specified, the names of properties that override properties from arrayKeys, i.e. the output object will have newArrayKeys properties instead of arrayKeys properties.
+* obj: input array of objects (usually returned by combineArrays).
+* objArrayKey: name of the property containing the array of objects.
+* arrayKeys: names of properties inside each object of that array, from which separate arrays will be created.
+* newArrayKeys [optional]: names of the resulting array properties in each output object. If omitted, arrayKeys are used.
 
 The result of this function will be the initial array of objects obtained from csvToObj.
 
@@ -317,8 +319,8 @@ fs.writeFileSync('newData.csv', csv);
 
 The objToCsv function accepts the following parameters:
 * obj: input array of objects (the format must match the one returned by csvToObj).
-* delimeter [optional]: column delimiter in the output table. If not specified, then the default is comma ",".
-* rowDelimeter [optional]: rows separator. If not specified, then the default is "LF" (\n). For windows, it is reasonable to specify the "CRLF" delimiter (\r\n).
+* delimiter [optional]: column delimiter in the output table. If not specified, then the default is comma ",".
+* rowDelimiter [optional]: rows separator. If not specified, then the default is "LF" (\n). For windows, it is reasonable to specify the "CRLF" delimiter (\r\n).
 
 ## MIT License
 https://github.com/Mendeo/csv-to-js-parser/blob/master/LICENSE
