@@ -1,6 +1,6 @@
 {
   "name": "csv-to-js-parser",
-  "version": "2.3.7",
+  "version": "2.4.0",
   "description": "Converting csv data into array of JavaScript objects. This module can group input data.",
   "main": "app.js",
   "scripts": {
@@ -12,7 +12,13 @@
   },
   "keywords": [
     "csv",
-    "json"
+    "json",
+    "rfc4180",
+    "csv-parser",
+    "csv-to-json"
+  ],
+  "files": [
+     "app.js"
   ],
   "author": {
     "name": "Aleksandr Menyaylo",
@@ -21,9 +27,9 @@
   },
   "license": "MIT",
   "devDependencies": {
-    "@eslint/eslintrc": "^3.3.3",
-    "@eslint/js": "^9.39.1",
-    "globals": "^16.5.0",
-    "mocha": "^11.7.5"
+    "@eslint/eslintrc": "^3.3.7",
+    "@eslint/js": "^10.0.1",
+    "globals": "^17.15.1",
+    "mocha": "^12.0.3"
   }
 }

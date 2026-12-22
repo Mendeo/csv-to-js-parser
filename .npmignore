@@ -4,6 +4,7 @@
 *.*~
 /tmp
 /.vscode
+/doc
 .eslintrc.json
 .editorconfig
 eslint.config.js
