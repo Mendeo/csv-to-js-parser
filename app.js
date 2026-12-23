@@ -337,7 +337,7 @@ module.exports.csvToObj = function(data, param1, param2)
 					{
 						rowArray.push(data.slice(qPlaceOpen + 1, qPlaceClosed).replace(/""/g, '"'));
 					}
-					addRowToArray();
+					addRowToArray(true);
 					break;
 				}
 				else //last field has only one qoute
