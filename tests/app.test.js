@@ -835,6 +835,15 @@ describe('Double quotes specification test (rfc4180)', () =>
 	});
 });
 
+describe('Other common tests', () =>
+{
+	it('should not ignore last rows if it has double quotes', () =>
+	{
+		const csv = 'value\na\n"b"\ncc\n""\n""\n\n\n';
+		assert.deepStrictEqual(app.csvToObj(csv), [{ value: 'a' }, { value: 'b' }, { value: 'cc' }, { value: null }, { value: null }]);
+	});
+});
+
 //Function shows where difference between expected object and result object
 function whereNotEqual(expected, result)
 {
