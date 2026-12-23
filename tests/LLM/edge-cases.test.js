@@ -8,7 +8,7 @@ describe('LLM: Input validation and edge-case regressions', () =>
 {
 	it('should reject NaN in a group field without hanging', () =>
 	{
-		const appPath = require.resolve('../app');
+		const appPath = require.resolve('../../app');
 		const script = `
 const app = require(${JSON.stringify(appPath)});
 const csv = ['id,value', 'abc,x', ''].join(String.fromCharCode(10));
