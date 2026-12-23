@@ -160,7 +160,7 @@ module.exports.csvToObj = function(data, param1, param2)
 			let out = [];
 			let flag = true;
 			let index = 0;
-			let row = data[0];
+			let row = getRow(0);
 			let keyValue = convertToType(row[columnIndex], columnType);
 			let keyValueOld = keyValue;
 
@@ -176,13 +176,28 @@ module.exports.csvToObj = function(data, param1, param2)
 						flag = false;
 						break;
 					}
-					row = data[index];
+					row = getRow(index);
 					keyValue = convertToType(row[columnIndex], columnType);
 				}
 				out.push(auxArr);
 				if (flag) keyValueOld = keyValue;
 			}
 			return out;
+
+			function getRow(index)
+			{
+				const row = data[index];
+				if (row.length < header.length)
+				{
+					const emptyRow = new Array(header.length);
+					for (let i = 0; i < emptyRow.length; i++)
+					{
+						emptyRow[i] = '';
+					}
+					return emptyRow;
+				}
+				return row;
+			}
 		}
 	}
 

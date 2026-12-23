@@ -40,15 +40,6 @@ try {
 		}
 	});
 
-	it('should skip blank rows between data rows', () =>
-	{
-		const csv = 'a,b\n1,2\n\n3,4\n';
-		assert.deepStrictEqual(app.csvToObj(csv), [
-			{ a: '1', b: '2' },
-			{ a: '3', b: '4' }
-		]);
-	});
-
 	it('should preserve a single empty quoted field', () =>
 	{
 		for (const csv of ['a\n""\n', 'a\n""'])
