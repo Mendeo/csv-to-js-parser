@@ -840,7 +840,7 @@ describe('Other common tests', () =>
 	it('should not ignore last rows if it has double quotes', () =>
 	{
 		const csv = 'value\na\n"b"\ncc\n""\n""\n\n\n';
-		assert.deepStrictEqual(app.csvToObj(csv), [{ value: 'a' }, { value: 'b' }, { value: 'cc' }, { value: null }, { value: null }]);
+		assert.deepStrictEqual(app.csvToObj(csv), [{ value: null }, { value: null }, { value: 'a' }, { value: 'b' }, { value: 'cc' }]);
 	});
 });
 

@@ -295,6 +295,7 @@ module.exports.csvToObj = function(data, param1, param2)
 		let rnPlace = 0;
 		let qPlaceClosed = -1;
 		let hasNotSpaceSymbolAfterClosingQuotes;
+		let lastQutedRow = -1; //This is required for this row is not to be deleted.
 		for (;;)
 		{
 			if (dPlace >= 0 && dPlace <= dOrnPlace) dPlace = data.indexOf(delimiter, dataIndex);
@@ -409,7 +410,7 @@ module.exports.csvToObj = function(data, param1, param2)
 						rowArray.push(data.slice(qPlaceOpen + 1, qPlaceClosed).replace(/""/g, '"'));
 					}
 					dataIndex = dOrnPlace + 1;
-					addRowToArray();
+					addRowToArray(true);
 				}
 				else //field has quotes but does not start from quote
 				{
@@ -428,7 +429,7 @@ module.exports.csvToObj = function(data, param1, param2)
 		//Deleting last empty rows
 		{
 			let i = dataArray.length - 1;
-			while (i >= 0 && dataArray[i].length === 1 && dataArray[i][0] === '')
+			while (i >= 0 && i > lastQutedRow && dataArray[i].length === 1 && dataArray[i][0] === '')
 			{
 				dataArray.pop();
 				i--;
@@ -448,7 +449,7 @@ module.exports.csvToObj = function(data, param1, param2)
 			}
 		}
 
-		function addRowToArray()
+		function addRowToArray(itIsQuotedRow)
 		{
 			if (dOrnPlace === rnPlace)
 			{
@@ -459,6 +460,7 @@ module.exports.csvToObj = function(data, param1, param2)
 				else
 				{
 					dataArray.push(rowArray);
+					if (itIsQuotedRow) lastQutedRow = dataArray.length - 1;
 				}
 				rowArray = [];
 			}
