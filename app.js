@@ -78,6 +78,7 @@ module.exports.csvToObj = function(data, param1, param2)
 	const dataSplited = splitTiaQuotes(data, delimiter);
 	let header = dataSplited[0];
 	data = dataSplited[1];
+	if (data.length === 0) return [];
 
 	//Making default description
 	if (!description)
@@ -412,7 +413,7 @@ module.exports.csvToObj = function(data, param1, param2)
 		//Deleting last empty rows
 		{
 			let i = dataArray.length - 1;
-			while (dataArray[i].length === 1 && dataArray[i][0] === '')
+			while (i >= 0 && dataArray[i].length === 1 && dataArray[i][0] === '')
 			{
 				dataArray.pop();
 				i--;
