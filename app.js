@@ -161,7 +161,6 @@ module.exports.csvToObj = function(data, param1, param2)
 			let index = 0;
 			let row = data[0];
 			let keyValue = convertToType(row[columnIndex], columnType);
-			checkKeyValue();
 			let keyValueOld = keyValue;
 
 			while (flag)
@@ -178,20 +177,11 @@ module.exports.csvToObj = function(data, param1, param2)
 					}
 					row = data[index];
 					keyValue = convertToType(row[columnIndex], columnType);
-					checkKeyValue();
 				}
 				out.push(auxArr);
 				if (flag) keyValueOld = keyValue;
 			}
 			return out;
-
-			function checkKeyValue()
-			{
-				if (columnType === 'number' && (isNaN(keyValue) || !isFinite(keyValue)))
-				{
-					throw new Error(`Cannot convert to number ("${row[columnIndex]}" value in "${header[columnIndex]}" column).`);
-				}
-			}
 		}
 	}
 
@@ -248,21 +238,28 @@ module.exports.csvToObj = function(data, param1, param2)
 		case 'string':
 			return String(value);
 		case 'number':
-			return Number(value);
+		{
+			const v = Number(value);
+			if (isNaN(v) || !isFinite(v))
+			{
+				throw new Error(`Can't convert to number ("${value}" value).`);
+			}
+			return v;
+		}
 		case 'boolean':
 		{
-			let val = value.toLowerCase();
-			if (val === 'true')
+			const v = value.toLowerCase();
+			if (v === 'true')
 			{
 				return true;
 			}
-			else if(val === 'false')
+			else if(v === 'false')
 			{
 				return false;
 			}
 			else
 			{
-				throw new Error('Can\'t convert boolean value');
+				throw new Error(`Can't convert to boolean ("${value} "value)`);
 			}
 		}
 		default:
