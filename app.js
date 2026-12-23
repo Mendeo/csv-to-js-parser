@@ -461,6 +461,7 @@ module.exports.csvToObj = function(data, param1, param2)
 				{
 					dataArray.push(rowArray);
 					if (rowArray.length < header.length && rowArray[0] !== '') throw new Error('Not enough columns in at least one row.');
+					if (rowArray.length > header.length) throw new Error('At least one row has more columns than the header.');
 					if (itIsQuotedRow) lastQutedRow = dataArray.length - 1;
 				}
 				rowArray = [];
