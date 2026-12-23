@@ -77,6 +77,11 @@ module.exports.csvToObj = function(data, param1, param2)
 
 	const dataSplited = splitTiaQuotes(data, delimiter);
 	let header = dataSplited[0];
+	for (let i = 0; i < header.length; i++)
+	{
+		if (i <= header.length - 2 && header[i] === header[i + 1]) throw new Error('Column names in the header must not be repeated');
+		if (header[i] === '__proto__') throw new Error('"__proto__" is a reserved name, so it cannot be used as a column name.');
+	}
 	data = dataSplited[1];
 	if (data.length === 0) return [];
 
