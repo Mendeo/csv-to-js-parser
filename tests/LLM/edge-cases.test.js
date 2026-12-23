@@ -2,9 +2,9 @@
 
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
-const app = require('../app');
+const app = require('../../app');
 
-describe('Input validation and edge-case regressions', () =>
+describe('LLM: Input validation and edge-case regressions', () =>
 {
 	it('should reject NaN in a group field without hanging', () =>
 	{
