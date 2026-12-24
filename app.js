@@ -76,12 +76,14 @@ module.exports.csvToObj = function(data, param1, param2)
 	if (!delimiter) delimiter = ',';
 
 	const parsedData = splitTiaQuotes(data, delimiter);
-	let header = parsedData[0];
-	for (let i = 0; i < header.length; i++)
+	const header = parsedData[0];
 	{
-		if (i <= header.length - 2 && header[i] === header[i + 1]) throw new Error('Column names in the header must be unique.');
-		if (header[i] === '__proto__') throw new Error('The name "__proto__" is reserved and cannot be used as a column name.');
+		const headerSet = new Set(header);
+		if (headerSet.size !== header.length) throw new Error('Column names in the header must be unique.');
+		if (headerSet.has('__proto__')) throw new Error('The name "__proto__" is reserved and cannot be used as a column name.');
+		headerSet.clear();
 	}
+
 	data = parsedData[1];
 	if (data.length === 0) return [];
 
@@ -616,8 +618,16 @@ module.exports.objToCsv = function(obj, delimiter, rowDelimiter)
  */
 module.exports.combineArrays = function(obj, newKey, arrayKeys, newArrayKeys)
 {
-	if (!newArrayKeys) newArrayKeys = arrayKeys;
-	if (newArrayKeys.length !== arrayKeys.length) throw new Error('Parameters "arrayKeys" and "newArrayKeys" must have the same length.');
+	if (newArrayKeys !== undefined)
+	{
+		if (newArrayKeys.length !== arrayKeys.length) throw new Error('Parameters "arrayKeys" and "newArrayKeys" must have the same length.');
+		const newArrayKeysSet = new Set(newArrayKeys);
+		if (newArrayKeys.length !== newArrayKeysSet.size) throw new Error('"newArrayKeys" must have different values.');
+	}
+	else
+	{
+		newArrayKeys = arrayKeys;
+	}
 	if (!Array.isArray(obj)) throw new Error('Object is not an array.');
 	if (!obj[0]) throw new Error('obj must contain at least one object.');
 	const out = new Array(obj.length);
@@ -660,8 +670,17 @@ module.exports.combineArrays = function(obj, newKey, arrayKeys, newArrayKeys)
  */
 module.exports.separateArrays = function(obj, objArrayKey, arrayKeys, newArrayKeys)
 {
-	if (!newArrayKeys) newArrayKeys = arrayKeys;
-	if (newArrayKeys.length !== arrayKeys.length) throw new Error('Parameters "arrayKeys" and "newArrayKeys" must have the same length.');
+	if (newArrayKeys !== undefined)
+	{
+		if (newArrayKeys.length !== arrayKeys.length) throw new Error('Parameters "arrayKeys" and "newArrayKeys" must have the same length.');
+		const newArrayKeysSet = new Set(newArrayKeys);
+		if (newArrayKeys.length !== newArrayKeysSet.size) throw new Error('"newArrayKeys" must have different values.');
+	}
+	else
+	{
+		newArrayKeys = arrayKeys;
+	}
+
 	if (!Array.isArray(obj)) throw new Error('Object is not an array.');
 	if (!obj[0]) throw new Error('obj must contain at least one object.');
 	const out = new Array(obj.length);

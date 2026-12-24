@@ -48,26 +48,26 @@ describe('LLM: Additional input and conversion regressions', () =>
 		);
 	});
 
-	// it('should reject non-adjacent duplicate headers', () =>
-	// {
-	// 	assert.throws(
-	// 		() => app.csvToObj('a,b,a\n1,2,3\n'),
-	// 		/duplicate|header|column/i
-	// 	);
-	// });
+	it('should reject non-adjacent duplicate headers', () =>
+	{
+		assert.throws(
+			() => app.csvToObj('a,b,a\n1,2,3\n'),
+			/duplicate|header|column/i
+		);
+	});
 
-	// it('should reject duplicate output keys in combineArrays', () =>
-	// {
-	// 	assert.throws(
-	// 		() => app.combineArrays(
-	// 			[{ id: 1, x: [2], y: [3] }],
-	// 			'items',
-	// 			['x', 'y'],
-	// 			['same', 'same']
-	// 		),
-	// 		/key|collision|duplicate|exists/i
-	// 	);
-	// });
+	it('should reject duplicate output keys in combineArrays', () =>
+	{
+		assert.throws(
+			() => app.combineArrays(
+				[{ id: 1, x: [2], y: [3] }],
+				'items',
+				['x', 'y'],
+				['same', 'same']
+			),
+			/key|collision|duplicate|exists/i
+		);
+	});
 
 	// it('should reject duplicate output keys in separateArrays', () =>
 	// {
