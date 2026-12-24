@@ -398,7 +398,7 @@ module.exports.csvToObj = function(data, param1, param2)
 							break;
 						}
 					}
-					if (qPlaceClosed === -1 || qPlaceClosed > dOrnPlace) throw new Error(nonClosedQuoteErrorMesage); //If qoute opens in start of field, but not closed.
+					if (qPlaceClosed === -1 || (dOrnPlace > 0 && qPlaceClosed > dOrnPlace)) throw new Error(nonClosedQuoteErrorMesage); //If qoute opens in start of field, but not closed.
 					hasNotSpaceSymbolAfterClosingQuotes = false;
 					for (let i = qPlaceClosed + 1; i < dOrnPlace; i++) // After the closing quote and before the delimiter, there are no space characters.
 					{
@@ -411,7 +411,7 @@ module.exports.csvToObj = function(data, param1, param2)
 					}
 					if (hasNotSpaceSymbolAfterClosingQuotes)
 					{
-						if (qPlaceClosed + 1 !== dOrnPlace) throw new Error(nonClosedQuoteErrorMesage); //If qoute opens in start of field, but not closed.
+						if (dOrnPlace > 0 && qPlaceClosed + 1 !== dOrnPlace) throw new Error(nonClosedQuoteErrorMesage); //If qoute opens in start of field, but not closed.
 						rowArray.push(data.slice(dataIndex, dOrnPlace));
 					}
 					else
@@ -420,6 +420,7 @@ module.exports.csvToObj = function(data, param1, param2)
 					}
 					dataIndex = dOrnPlace + 1;
 					addRowToArray(true);
+					if (dOrnPlace === -1) break; // It was last field;
 				}
 				else // The field has quotes but does not start with a quote.
 				{
