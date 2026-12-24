@@ -301,6 +301,7 @@ module.exports.csvToObj = function(data, param1, param2)
 		let qPlaceClosed = -1;
 		let hasNotSpaceSymbolAfterClosingQuotes;
 		let lastQuotedRow = -1; // Required to prevent this row from being deleted.
+		const nonClosedQuoteErrorMesage = 'Not closed quote simbol \'"\' is not allowed in CSV field according to RFC 4180. To escape single quote simbol use \'""\'.';
 		for (;;)
 		{
 			if (dPlace >= 0 && dPlace <= dOrnPlace) dPlace = data.indexOf(delimiter, dataIndex);
@@ -347,6 +348,7 @@ module.exports.csvToObj = function(data, param1, param2)
 				}
 				else // The last field has only one quote.
 				{
+					if (qPlaceOpen === dataIndex || qPlaceOpen === data.length - 1) throw new Error(nonClosedQuoteErrorMesage); //If quote opens in the end of field.
 					rowArray.push(data.slice(dataIndex, data.length));
 					addRowToArray();
 					break;
@@ -396,6 +398,7 @@ module.exports.csvToObj = function(data, param1, param2)
 							break;
 						}
 					}
+					if (qPlaceClosed === -1 || qPlaceClosed > dOrnPlace) throw new Error(nonClosedQuoteErrorMesage); //If qoute opens in start of field, but not closed.
 					hasNotSpaceSymbolAfterClosingQuotes = false;
 					for (let i = qPlaceClosed + 1; i < dOrnPlace; i++) // After the closing quote and before the delimiter, there are no space characters.
 					{
@@ -408,6 +411,7 @@ module.exports.csvToObj = function(data, param1, param2)
 					}
 					if (hasNotSpaceSymbolAfterClosingQuotes)
 					{
+						if (qPlaceClosed + 1 !== dOrnPlace) throw new Error(nonClosedQuoteErrorMesage); //If qoute opens in start of field, but not closed.
 						rowArray.push(data.slice(dataIndex, dOrnPlace));
 					}
 					else
@@ -419,6 +423,7 @@ module.exports.csvToObj = function(data, param1, param2)
 				}
 				else // The field has quotes but does not start with a quote.
 				{
+					if ((dPlace > 0 && qPlaceOpen === dPlace - 1) || qPlaceOpen === rnPlace - (data[rnPlace - 1] === '\r' ? 2 : 1)) throw new Error(nonClosedQuoteErrorMesage); //If quote opens in the end of field.
 					addFieldWithNoQuotes();
 					dataIndex = dOrnPlace + 1;
 					addRowToArray();
