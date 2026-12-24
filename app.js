@@ -24,14 +24,14 @@ SOFTWARE.
 
 'use strict';
 /**
- * Converting csv data to an array of JavaScript objects.
- * The delimeter and description parameters can be set in a different order: first description, then delimeter.
+ * Converting CSV data to an array of JavaScript objects.
+ * The delimiter and description parameters can be provided in either order.
  * @param {string} data - csv table as a string
- * @param {string} [param1=','] - input data column delimeter
+ * @param {string} [param1=','] - input data column delimiter
  * @param {object} [param2={columnName1 : { type: 'string', 'group': 1 }, columnName2 : { type: 'string', 'group': 1 }, ...}] - description
  * @param {...object} param2.columnName - the name of this property must match the column header in the input data.
  * @param {string} param2.columnName.type - describes the type of column values. Three options are supported: "number", "string" and "boolean".
- * @param {number} param2.columnName.group - the order of grouping. Have to be set only for the columns that need to be grouped. There must be at least one such column. The values of this property indicate the order in which the columns should be grouped. For example columns with "group: 1" are grouped first, then columns with "group: 2" are grouped inside the first grouping and so on. You can perceive the group property in the same way as a "Group By" construct in SQL.
+ * @param {number} param2.columnName.group - the order of grouping. Must be set only for columns that need to be grouped. There must be at least one such column. The values of this property indicate the order in which the columns should be grouped. For example, columns with "group: 1" are grouped first, then columns with "group: 2" are grouped inside the first grouping and so on. You can think of the group property in the same way as a "Group By" construct in SQL.
  * @returns {Array.<object>}
  */
 module.exports.csvToObj = function(data, param1, param2)
@@ -42,7 +42,7 @@ module.exports.csvToObj = function(data, param1, param2)
 		(param1 && (typeof param1 !== 'object' && typeof param1 !== 'string')) ||
 		(param2 && (typeof param2 !== 'object' && typeof param2 !== 'string')))
 	{
-		throw new Error('Incorrect parameters');
+		throw new Error('Invalid parameters.');
 	}
 
 	let description;
@@ -75,17 +75,17 @@ module.exports.csvToObj = function(data, param1, param2)
 
 	if (!delimiter) delimiter = ',';
 
-	const dataSplited = splitTiaQuotes(data, delimiter);
-	let header = dataSplited[0];
+	const parsedData = splitTiaQuotes(data, delimiter);
+	let header = parsedData[0];
 	for (let i = 0; i < header.length; i++)
 	{
-		if (i <= header.length - 2 && header[i] === header[i + 1]) throw new Error('Column names in the header must not be repeated');
-		if (header[i] === '__proto__') throw new Error('"__proto__" is a reserved name, so it cannot be used as a column name.');
+		if (i <= header.length - 2 && header[i] === header[i + 1]) throw new Error('Column names in the header must be unique.');
+		if (header[i] === '__proto__') throw new Error('The name "__proto__" is reserved and cannot be used as a column name.');
 	}
-	data = dataSplited[1];
+	data = parsedData[1];
 	if (data.length === 0) return [];
 
-	//Making default description
+	// Make the default description.
 	if (!description)
 	{
 		description = {};
@@ -103,7 +103,7 @@ module.exports.csvToObj = function(data, param1, param2)
 	for (let key in description)
 	{
 		let index = header.indexOf(key, 0);
-		if (index === -1) throw new Error('Can\'t find selected fields in the header');
+		if (index === -1) throw new Error('Cannot find the specified fields in the header.');
 		if (Number(description[key].group) > 0)
 		{
 			flag = false;
@@ -115,8 +115,8 @@ module.exports.csvToObj = function(data, param1, param2)
 			arraysIndexes[key] = index;
 		}
 	}
-	if (flag) throw new Error('You have to specify at least one group field!');
-	//Sorting data by groups and spliting by all constants
+	if (flag) throw new Error('You must specify at least one group field.');
+	// Sort data by groups and split by all constant columns.
 	{
 		function compare(a, b)
 		{
@@ -133,7 +133,7 @@ module.exports.csvToObj = function(data, param1, param2)
 				return compare(a, b);
 			};
 		}
-		//Sorting constantOrder
+		// Sort constantOrder.
 		constantOrder = constantOrder.sort(compareObjectArray('group', 'number'));
 		data = [data];
 		for (let i = 0; i < constantOrder.length; i++)
@@ -142,13 +142,13 @@ module.exports.csvToObj = function(data, param1, param2)
 			for (let j = 0; j < data.length; j++)
 			{
 				const constantOrderType = description[constantOrder[i].key].type;
-				const constantOredrIndex = constantsIndexes[constantOrder[i].key];
-				data[j] = data[j].sort(compareObjectArray(constantOredrIndex, constantOrderType));
-				auxArr.push(split(data[j], constantOredrIndex, constantOrderType));
+				const constantOrderIndex = constantsIndexes[constantOrder[i].key];
+				data[j] = data[j].sort(compareObjectArray(constantOrderIndex, constantOrderType));
+				auxArr.push(split(data[j], constantOrderIndex, constantOrderType));
 			}
 			data = arrayConcat(auxArr);
 		}
-		function arrayConcat(data) //Concat arrays of arrays into one array
+		function arrayConcat(data) // Concatenate the arrays into one array.
 		{
 			let out = [];
 			for (let i = 0; i < data.length; i++)
@@ -160,7 +160,7 @@ module.exports.csvToObj = function(data, param1, param2)
 			}
 			return out;
 		}
-		function split(data, columnIndex, columnType) //Splits array to blocks with equal values in specified column
+		function split(data, columnIndex, columnType) // Split the array into blocks with equal values in the specified column.
 		{
 			let out = [];
 			let flag = true;
@@ -208,7 +208,7 @@ module.exports.csvToObj = function(data, param1, param2)
 
 	let out = [];
 
-	if (Object.keys(arraysIndexes).length) //If we don't have group columns then we need create arrays in every object. Else we need put equal rows to separate objects.
+	if (Object.keys(arraysIndexes).length) // If there are no group columns, create array properties for each object. Otherwise, put equal rows into separate objects.
 	{
 		for (let i = 0; i < data.length; i++)
 		{
@@ -263,7 +263,7 @@ module.exports.csvToObj = function(data, param1, param2)
 			const v = Number(value);
 			if (isNaN(v) || !isFinite(v))
 			{
-				throw new Error(`Can't convert to number ("${value}" value).`);
+				throw new Error(`Cannot convert "${value}" to a number.`);
 			}
 			return v;
 		}
@@ -280,14 +280,14 @@ module.exports.csvToObj = function(data, param1, param2)
 			}
 			else
 			{
-				throw new Error(`Can't convert to boolean ("${value} "value)`);
+				throw new Error(`Cannot convert "${value}" to a boolean.`);
 			}
 		}
 		default:
-			throw new Error('Type is incorrect');
+			throw new Error('Invalid column type.');
 		}
 	}
-	//Split by delimiter, taking into account double quotes according to rfc4180
+	// Split by delimiter, taking double quotes into account according to RFC 4180.
 	function splitTiaQuotes(data, delimiter)
 	{
 		const dataArray = [];
@@ -300,7 +300,7 @@ module.exports.csvToObj = function(data, param1, param2)
 		let rnPlace = 0;
 		let qPlaceClosed = -1;
 		let hasNotSpaceSymbolAfterClosingQuotes;
-		let lastQutedRow = -1; //This is required for this row is not to be deleted.
+		let lastQuotedRow = -1; // Required to prevent this row from being deleted.
 		for (;;)
 		{
 			if (dPlace >= 0 && dPlace <= dOrnPlace) dPlace = data.indexOf(delimiter, dataIndex);
@@ -311,22 +311,22 @@ module.exports.csvToObj = function(data, param1, param2)
 				qPlaceOpen = data.indexOf('"', dataIndex);
 				qPlaceClosed = qPlaceOpen === -1 ? -1 : data.indexOf('"', qPlaceOpen + 1);
 			}
-			if (dOrnPlace === -1) //last field
+			if (dOrnPlace === -1) // Last field.
 			{
-				if (qPlaceOpen === -1) //last field without quotes
+				if (qPlaceOpen === -1) // Last field without quotes.
 				{
 					rowArray.push(data.slice(dataIndex, data.length));
 					addRowToArray();
 					break;
 				}
-				else if(qPlaceClosed > qPlaceOpen) //last field has more then one quotes
+				else if(qPlaceClosed > qPlaceOpen) // The last field has more than one quote.
 				{
-					while (data[qPlaceClosed + 1] === '"') //qPlaceClosed refer to escape symbol of "
+					while (data[qPlaceClosed + 1] === '"') // qPlaceClosed refers to the closing quote character.
 					{
 						qPlaceClosed = data.indexOf('"', qPlaceClosed + 2);
 					}
 					hasNotSpaceSymbolAfterClosingQuotes = false;
-					for (let i = qPlaceClosed + 1; i < data.length; i++) //After closing quotes and before delimiter we don't have space symbols
+					for (let i = qPlaceClosed + 1; i < data.length; i++) // After the closing quote and before the delimiter, there are no space characters.
 					{
 						if (data[i] !== ' ')
 						{
@@ -345,20 +345,20 @@ module.exports.csvToObj = function(data, param1, param2)
 					addRowToArray(true);
 					break;
 				}
-				else //last field has only one qoute
+				else // The last field has only one quote.
 				{
 					rowArray.push(data.slice(dataIndex, data.length));
 					addRowToArray();
 					break;
 				}
 			}
-			else if (qPlaceOpen === -1) //no quotes in field;
+			else if (qPlaceOpen === -1) // No quotes in the field;
 			{
 				addFieldWithNoQuotes();
 				dataIndex = dOrnPlace + 1;
 				addRowToArray();
 			}
-			else if (qPlaceOpen < dOrnPlace) //field has quotes
+			else if (qPlaceOpen < dOrnPlace) // The field has quotes.
 			{
 				let fieldStartsFromQuote;
 				if (qPlaceOpen === dataIndex)
@@ -377,17 +377,17 @@ module.exports.csvToObj = function(data, param1, param2)
 						}
 					}
 				}
-				if (fieldStartsFromQuote) //field starts from quote
+				if (fieldStartsFromQuote) // The field starts with a quote.
 				{
 					for (;;)
 					{
-						if (data[qPlaceClosed + 1] === '"') //qPlaceClosed refer to escape symbol of "
+						if (data[qPlaceClosed + 1] === '"') // qPlaceClosed refers to the closing quote character.
 						{
 							qPlaceClosed = data.indexOf('"', qPlaceClosed + 2);
 						}
 						else
 						{
-							if (dOrnPlace < qPlaceClosed) //dOrnPlace refer to delimiter into escaped field, for example ""aa, aa
+							if (dOrnPlace < qPlaceClosed) // dOrnPlace refers to the delimiter in the escaped field, for example ""aa, aa.
 							{
 								if (dPlace < qPlaceClosed) dPlace = data.indexOf(delimiter, qPlaceClosed + 1);
 								if (rnPlace < qPlaceClosed) rnPlace = data.indexOf('\n', qPlaceClosed + 1);
@@ -397,7 +397,7 @@ module.exports.csvToObj = function(data, param1, param2)
 						}
 					}
 					hasNotSpaceSymbolAfterClosingQuotes = false;
-					for (let i = qPlaceClosed + 1; i < dOrnPlace; i++) //After closing quotes and before delimiter we don't have space symbols
+					for (let i = qPlaceClosed + 1; i < dOrnPlace; i++) // After the closing quote and before the delimiter, there are no space characters.
 					{
 						let s = data[i];
 						if (!(s === ' ' || s === '\r'))
@@ -417,24 +417,24 @@ module.exports.csvToObj = function(data, param1, param2)
 					dataIndex = dOrnPlace + 1;
 					addRowToArray(true);
 				}
-				else //field has quotes but does not start from quote
+				else // The field has quotes but does not start with a quote.
 				{
 					addFieldWithNoQuotes();
 					dataIndex = dOrnPlace + 1;
 					addRowToArray();
 				}
 			}
-			else //no quotes in the field
+			else // No quotes in the field.
 			{
 				addFieldWithNoQuotes();
 				dataIndex = dOrnPlace + 1;
 				addRowToArray();
 			}
 		}
-		//Deleting last empty rows
+		// Delete trailing empty rows.
 		{
 			let i = dataArray.length - 1;
-			while (i >= 0 && i > lastQutedRow && dataArray[i].length === 1 && dataArray[i][0] === '')
+			while (i >= 0 && i > lastQuotedRow && dataArray[i].length === 1 && dataArray[i][0] === '')
 			{
 				dataArray.pop();
 				i--;
@@ -454,7 +454,7 @@ module.exports.csvToObj = function(data, param1, param2)
 			}
 		}
 
-		function addRowToArray(itIsQuotedRow)
+		function addRowToArray(isQuotedRow)
 		{
 			if (dOrnPlace === rnPlace)
 			{
@@ -465,9 +465,9 @@ module.exports.csvToObj = function(data, param1, param2)
 				else
 				{
 					dataArray.push(rowArray);
-					if (rowArray.length < header.length && rowArray[0] !== '') throw new Error('Not enough columns in at least one row.');
+					if (rowArray.length < header.length && rowArray[0] !== '') throw new Error('At least one row has fewer columns than the header.');
 					if (rowArray.length > header.length) throw new Error('At least one row has more columns than the header.');
-					if (itIsQuotedRow) lastQutedRow = dataArray.length - 1;
+					if (isQuotedRow) lastQuotedRow = dataArray.length - 1;
 				}
 				rowArray = [];
 			}
@@ -496,16 +496,16 @@ module.exports.csvToObj = function(data, param1, param2)
 };
 
 /**
- * Reverse convert an array of objects from csvToObj to CSV text format.
+ * Convert an array of objects produced by csvToObj back to CSV text format.
  * @param {Array.<object>} obj - input array of objects (the format must match the one returned by csvToObj).
  * @param {string} [delimiter=','] - column delimiter in the output table. If not specified, then the default is comma ",".
- * @param {string} [rowDelimiter='\n'] - rows separator. If not specified, then the default is "LF" (\n). For windows, it is reasonable to specify the "CRLF" delimiter (\r\n).
+ * @param {string} [rowDelimiter='\n'] - row separator. If not specified, then the default is "LF" (\n). For Windows, it is reasonable to specify the "CRLF" delimiter (\r\n).
  * @returns {string}
  */
 module.exports.objToCsv = function(obj, delimiter, rowDelimiter)
 {
-	if (!Array.isArray(obj)) throw new Error('Object is not an array');
-	if (!obj[0]) throw new Error('Object error');
+	if (!Array.isArray(obj)) throw new Error('obj must be an array.');
+	if (!obj[0]) throw new Error('obj must contain at least one object.');
 	if (!delimiter) delimiter = ',';
 	if (!rowDelimiter)
 	{
@@ -520,7 +520,7 @@ module.exports.objToCsv = function(obj, delimiter, rowDelimiter)
 		rowDelimiter = '\r\n';
 	}
 	let out = '';
-	let keys = []; //Saving keys order
+	let keys = []; // Save the key order.
 	for (let key in obj[0]) keys.push(key);
 	let isConstant = new Array(keys.length);
 	for (let i = 0; i < keys.length; i++)
@@ -530,15 +530,14 @@ module.exports.objToCsv = function(obj, delimiter, rowDelimiter)
 		isConstant[i] = !Array.isArray(obj[0][keys[i]]);
 	}
 	out += rowDelimiter;
-	//Body
+	// Body.
 	for (let elem of obj)
 	{
-		if (Object.keys(elem).length !== keys.length) throw new Error('There is an element of obj with some extra property, so obj array has inconsistent shape.');
-		//Get max length of val arrays
+		if (Object.keys(elem).length !== keys.length) throw new Error('Every element of obj must have the same properties; found an inconsistent object shape.');
 		let arrayLength = -1;
 		for (let i = 0; i < keys.length; i++)
 		{
-			if (elem[keys[i]] === undefined) throw new Error(`Can't find "${keys[i]}" in obj element, so obj shape is inconsitent.`);
+			if (elem[keys[i]] === undefined) throw new Error(`Cannot find "${keys[i]}" in an element of obj; object shapes are inconsistent.`);
 			if (!isConstant[i])
 			{
 				let ln = elem[keys[i]].length;
@@ -548,12 +547,12 @@ module.exports.objToCsv = function(obj, delimiter, rowDelimiter)
 				}
 				else if (arrayLength !== ln)
 				{
-					throw new Error('Array length in the array properties in obj element must be the same.');
+					throw new Error('All array properties in an element of obj must have the same length.');
 				}
 			}
 		}
-		//Filling rows
-		if (arrayLength > 0) //have array properties
+		// Fill rows.
+		if (arrayLength > 0) // Have array properties.
 		{
 			for (let i = 0; i < arrayLength; i++)
 			{
@@ -602,26 +601,26 @@ module.exports.objToCsv = function(obj, delimiter, rowDelimiter)
 };
 
 /**
- * In the objects that the csvToObj function returns, the properties that are responsible for non-grouped columns contain arrays of the same length. Using the combineArrays function, you can convert these arrays to a single array of objects, which in some cases may be a more natural representation of data in JavaScript.
- * @param {Array.<object>} obj - input object (usually from csvToObj)
+ * In the objects returned by csvToObj, properties for non-grouped columns contain arrays of the same length. Use combineArrays to convert these arrays into a single array of objects, which may be a more natural representation of the data in JavaScript.
+ * @param {Array.<object>} obj - input array of objects (usually returned by csvToObj)
  * @param {string} newKey - the name of the property in which the arrays will be combined
- * @param {Array.<string>} arrayKeys - the names of the properties in the input object that are arrays
- * @param {Array.<string>} [newArrayKeys] - if specified: the names of properties that override properties from arrayKeys, i.e. the output object will have newArrayKeys properties instead of arrayKeys properties
+ * @param {Array.<string>} arrayKeys - the names of the array properties in each input object
+ * @param {Array.<string>} [newArrayKeys] - if specified, names of the corresponding output properties; if omitted, arrayKeys are used
  * @returns {Array.<object>}
  */
 module.exports.combineArrays = function(obj, newKey, arrayKeys, newArrayKeys)
 {
 	if (!newArrayKeys) newArrayKeys = arrayKeys;
-	if (newArrayKeys.length !== arrayKeys.length) throw new Error('Parameters "arrayKeys" and "newArrayKeys" should have same length');
-	if (!Array.isArray(obj)) throw new Error('Object is not array');
-	if (!obj[0]) throw new Error('Object error');
+	if (newArrayKeys.length !== arrayKeys.length) throw new Error('Parameters "arrayKeys" and "newArrayKeys" must have the same length.');
+	if (!Array.isArray(obj)) throw new Error('Object is not an array.');
+	if (!obj[0]) throw new Error('obj must contain at least one object.');
 	const out = new Array(obj.length);
 	for (let index = 0; index < out.length; index++)
 	{
 		out[index] = {};
 		const elem = obj[index];
-		if (elem[newKey] !== undefined) throw new Error(`The newKey value = "${newKey}" can't be used, because obj element already has such property`);
-		if (!Array.isArray(elem[arrayKeys[0]])) throw new Error('Object array property is not array');
+		if (elem[newKey] !== undefined) throw new Error(`Cannot use newKey "${newKey}": an element of obj already has this property.`);
+		if (!Array.isArray(elem[arrayKeys[0]])) throw new Error('The specified property must be an array.');
 		let newKeyObj = new Array(elem[arrayKeys[0]].length);
 		for (let i = 0; i < newKeyObj.length; i++) newKeyObj[i] = {};
 		for (let keyIndex = 0; keyIndex < arrayKeys.length; keyIndex++)
@@ -631,8 +630,8 @@ module.exports.combineArrays = function(obj, newKey, arrayKeys, newArrayKeys)
 			let arr = elem[key];
 			if (keyIndex > 0)
 			{
-				if (!Array.isArray(arr)) throw new Error('Object array property is not array');
-				if (arr.length !== newKeyObj.length) throw new Error('Arrays have different lengths');
+				if (!Array.isArray(arr)) throw new Error('The specified property must be an array.');
+				if (arr.length !== newKeyObj.length) throw new Error('Arrays must have the same length.');
 			}
 			for(let i = 0; i < arr.length; i++)	newKeyObj[i][newKey] = arr[i];
 		}
@@ -646,29 +645,29 @@ module.exports.combineArrays = function(obj, newKey, arrayKeys, newArrayKeys)
 };
 
 /**
- * Reverse conversion result from combineArrays to an object with separate arrays
- * @param {Array.<object>} obj - input object (usually from combineArrays)
+ * Convert the result of combineArrays into an object with separate arrays.
+ * @param {Array.<object>} obj - input array of objects (usually returned by combineArrays)
  * @param {string} objArrayKey - name of the property where the arrays are combined
- * @param {string} arrayKeys - names of properties in the input object to convert it to separate arrays
- * @param {Array.<string>} [newArrayKeys] - if specified, the names of properties that override properties from arrayKeys, i.e. the output object will have newArrayKeys properties instead of arrayKeys properties
+ * @param {Array.<string>} arrayKeys - names of properties inside each object of the array to convert into separate arrays
+ * @param {Array.<string>} [newArrayKeys] - if specified, names of the corresponding output properties; if omitted, arrayKeys are used
  * @returns {Array.<object>}
  */
 module.exports.separateArrays = function(obj, objArrayKey, arrayKeys, newArrayKeys)
 {
 	if (!newArrayKeys) newArrayKeys = arrayKeys;
-	if (newArrayKeys.length !== arrayKeys.length) throw new Error('Parameters "arrayKeys" and "newArrayKeys" should have same length');
-	if (!Array.isArray(obj)) throw new Error('Object is not array');
-	if (!obj[0]) throw new Error('Object error');
+	if (newArrayKeys.length !== arrayKeys.length) throw new Error('Parameters "arrayKeys" and "newArrayKeys" must have the same length.');
+	if (!Array.isArray(obj)) throw new Error('Object is not an array.');
+	if (!obj[0]) throw new Error('obj must contain at least one object.');
 	const out = new Array(obj.length);
 	for (let index = 0; index < out.length; index++)
 	{
 		out[index] = {};
 		const elem = obj[index];
 		const objArray = elem[objArrayKey];
-		if (!Array.isArray(objArray)) throw new Error('Object array property is not array');
+		if (!Array.isArray(objArray)) throw new Error('The specified property must be an array.');
 		for (let keyIndex = 0; keyIndex < arrayKeys.length; keyIndex++)
 		{
-			if (elem[newArrayKeys[keyIndex]] !== undefined) throw new Error(`The newArrayKeys array has element named "${newArrayKeys[keyIndex]}", but this property name alredy exists in obj element, so there is collision.`);
+			if (elem[newArrayKeys[keyIndex]] !== undefined) throw new Error(`Cannot use "${newArrayKeys[keyIndex]}" as a new array key because it already exists in an element of obj.`);
 			const newObjArray = new Array(objArray.length);
 			out[index][newArrayKeys[keyIndex]] = newObjArray;
 			for (let i = 0; i < objArray.length; i++)
