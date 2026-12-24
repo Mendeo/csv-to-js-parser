@@ -58,7 +58,7 @@ describe('LLM: Regression tests for README behavior', () =>
 			{ product: ['book'], price: [10], id: 1 }
 		]);
 
-		assert.throws(() => app.combineArrays({}, 'items', ['product']), /Object is not array/);
-		assert.throws(() => app.separateArrays({}, 'items', ['name']), /Object is not array/);
+		assert.throws(() => app.combineArrays({}, 'items', ['product']), /Object is not an array/);
+		assert.throws(() => app.separateArrays({}, 'items', ['name']), /Object is not an array/);
 	});
 });
