@@ -69,66 +69,66 @@ describe('LLM: Additional input and conversion regressions', () =>
 		);
 	});
 
-	// it('should reject duplicate output keys in separateArrays', () =>
-	// {
-	// 	assert.throws(
-	// 		() => app.separateArrays(
-	// 			[{ id: 1, items: [{ x: 2, y: 3 }] }],
-	// 			'items',
-	// 			['x', 'y'],
-	// 			['same', 'same']
-	// 		),
-	// 		/key|collision|duplicate|exists/i
-	// 	);
-	// });
+	it('should reject duplicate output keys in separateArrays', () =>
+	{
+		assert.throws(
+			() => app.separateArrays(
+				[{ id: 1, items: [{ x: 2, y: 3 }] }],
+				'items',
+				['x', 'y'],
+				['same', 'same']
+			),
+			/key|collision|duplicate|exists/i
+		);
+	});
 
-	// it('should reject existing undefined keys in combineArrays', () =>
-	// {
-	// 	assert.throws(
-	// 		() => app.combineArrays(
-	// 			[{ id: 1, x: [2], items: undefined }],
-	// 			'items',
-	// 			['x']
-	// 		),
-	// 		/key|collision|exists/i
-	// 	);
-	// });
+	it('should reject existing undefined keys in combineArrays', () =>
+	{
+		assert.throws(
+			() => app.combineArrays(
+				[{ id: 1, x: [2], items: undefined }],
+				'items',
+				['x']
+			),
+			/key|collision|exists/i
+		);
+	});
 
-	// it('should reject existing undefined keys in separateArrays', () =>
-	// {
-	// 	assert.throws(
-	// 		() => app.separateArrays(
-	// 			[{ id: 1, items: [{ x: 2 }], same: undefined }],
-	// 			'items',
-	// 			['x'],
-	// 			['same']
-	// 		),
-	// 		/key|collision|exists/i
-	// 	);
-	// });
+	it('should reject existing undefined keys in separateArrays', () =>
+	{
+		assert.throws(
+			() => app.separateArrays(
+				[{ id: 1, items: [{ x: 2 }], same: undefined }],
+				'items',
+				['x'],
+				['same']
+			),
+			/key|collision|exists/i
+		);
+	});
 
-	// it('should reject short rows instead of losing values', () =>
-	// {
-	// 	assert.throws(
-	// 		() => app.csvToObj('a,b,c\n,x\n'),
-	// 		/row|field|column|columns/i
-	// 	);
-	// });
+	it('should reject short rows instead of losing values', () =>
+	{
+		assert.throws(
+			() => app.csvToObj('a,b,c\n,x\n'),
+			/row|field|column|columns/i
+		);
+	});
 
-	// it('should reject scalar and array shape mismatches in objToCsv', () =>
-	// {
-	// 	assert.throws(
-	// 		() => app.objToCsv([{ id: 1, x: 3 }, { id: 2, x: [2] }]),
-	// 		/array|shape|consistent|type/i
-	// 	);
-	// 	assert.throws(
-	// 		() => app.objToCsv([{ id: 1, x: [2] }, { id: 2, x: 3 }]),
-	// 		/array|shape|consistent|type/i
-	// 	);
-	// });
+	it('should reject scalar and array shape mismatches in objToCsv', () =>
+	{
+		assert.throws(
+			() => app.objToCsv([{ id: 1, x: 3 }, { id: 2, x: [2] }]),
+			/array|shape|consistent|type/i
+		);
+		assert.throws(
+			() => app.objToCsv([{ id: 1, x: [2] }, { id: 2, x: 3 }]),
+			/array|shape|consistent|type/i
+		);
+	});
 
-	// it('should not emit a blank data row for empty arrays in objToCsv', () =>
-	// {
-	// 	assert.strictEqual(app.objToCsv([{ id: 1, x: [] }]), 'id,x\n');
-	// });
+	it('should not emit a blank data row for empty arrays in objToCsv', () =>
+	{
+		assert.strictEqual(app.objToCsv([{ id: 1, x: [] }]), 'id,x\n');
+	});
 });

@@ -473,7 +473,7 @@ module.exports.csvToObj = function(data, param1, param2)
 				else
 				{
 					dataArray.push(rowArray);
-					if (rowArray.length < header.length && rowArray[0] !== '') throw new Error('At least one row has fewer columns than the header.');
+					if (rowArray.length < header.length && (rowArray.length > 1 || (rowArray.length === 1 && rowArray[0] !== ''))) throw new Error('At least one row has fewer columns than the header.');
 					if (rowArray.length > header.length) throw new Error('At least one row has more columns than the header.');
 					if (isQuotedRow) lastQuotedRow = dataArray.length - 1;
 				}
@@ -546,6 +546,7 @@ module.exports.objToCsv = function(obj, delimiter, rowDelimiter)
 		for (let i = 0; i < keys.length; i++)
 		{
 			if (elem[keys[i]] === undefined) throw new Error(`Cannot find "${keys[i]}" in an element of obj; object shapes are inconsistent.`);
+			if ((Array.isArray(elem[keys[i]]) && isConstant[i]) || (!Array.isArray(elem[keys[i]]) && !isConstant[i])) throw new Error(`The shape of "${keys[i]}" is inconsistent: it must be ${isConstant[i] ? 'scalar' : 'array'} in every element of the obj.`);
 			if (!isConstant[i])
 			{
 				let ln = elem[keys[i]].length;
