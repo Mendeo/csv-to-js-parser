@@ -608,16 +608,10 @@ module.exports.objToCsv = function(obj, delimiter, rowDelimiter)
 	}
 };
 
-/**
- * In the objects returned by csvToObj, properties for non-grouped columns contain arrays of the same length. Use combineArrays to convert these arrays into a single array of objects, which may be a more natural representation of the data in JavaScript.
- * @param {Array.<object>} obj - input array of objects (usually returned by csvToObj)
- * @param {string} newKey - the name of the property in which the arrays will be combined
- * @param {Array.<string>} arrayKeys - the names of the array properties in each input object
- * @param {Array.<string>} [newArrayKeys] - if specified, names of the corresponding output properties; if omitted, arrayKeys are used
- * @returns {Array.<object>}
- */
-module.exports.combineArrays = function(obj, newKey, arrayKeys, newArrayKeys)
+function combineArraysAndSeparateArraysCommonReturns_newArrayKeys(obj, newArrayKeys, arrayKeys)
 {
+	if (!Array.isArray(obj)) throw new Error('Object is not an array.');
+	if (!obj[0]) throw new Error('obj must contain at least one object.');
 	if (newArrayKeys !== undefined)
 	{
 		if (newArrayKeys.length !== arrayKeys.length) throw new Error('Parameters "arrayKeys" and "newArrayKeys" must have the same length.');
@@ -628,14 +622,26 @@ module.exports.combineArrays = function(obj, newKey, arrayKeys, newArrayKeys)
 	{
 		newArrayKeys = arrayKeys;
 	}
-	if (!Array.isArray(obj)) throw new Error('Object is not an array.');
-	if (!obj[0]) throw new Error('obj must contain at least one object.');
+	return newArrayKeys;
+}
+
+/**
+ * In the objects returned by csvToObj, properties for non-grouped columns contain arrays of the same length. Use combineArrays to convert these arrays into a single array of objects, which may be a more natural representation of the data in JavaScript.
+ * @param {Array.<object>} obj - input array of objects (usually returned by csvToObj)
+ * @param {string} newKey - the name of the property in which the arrays will be combined
+ * @param {Array.<string>} arrayKeys - the names of the array properties in each input object
+ * @param {Array.<string>} [newArrayKeys] - if specified, names of the corresponding output properties; if omitted, arrayKeys are used
+ * @returns {Array.<object>}
+ */
+module.exports.combineArrays = function(obj, newKey, arrayKeys, newArrayKeys)
+{
+	newArrayKeys = combineArraysAndSeparateArraysCommonReturns_newArrayKeys(obj, newArrayKeys, arrayKeys);
 	const out = new Array(obj.length);
 	for (let index = 0; index < out.length; index++)
 	{
 		out[index] = {};
 		const elem = obj[index];
-		if (elem[newKey] !== undefined) throw new Error(`Cannot use newKey "${newKey}": an element of obj already has this property.`);
+		if (Object.hasOwn(elem, newKey)) throw new Error(`Cannot use newKey "${newKey}": an element of obj already has this property.`);
 		if (!Array.isArray(elem[arrayKeys[0]])) throw new Error('The specified property must be an array.');
 		let newKeyObj = new Array(elem[arrayKeys[0]].length);
 		for (let i = 0; i < newKeyObj.length; i++) newKeyObj[i] = {};
@@ -670,19 +676,7 @@ module.exports.combineArrays = function(obj, newKey, arrayKeys, newArrayKeys)
  */
 module.exports.separateArrays = function(obj, objArrayKey, arrayKeys, newArrayKeys)
 {
-	if (newArrayKeys !== undefined)
-	{
-		if (newArrayKeys.length !== arrayKeys.length) throw new Error('Parameters "arrayKeys" and "newArrayKeys" must have the same length.');
-		const newArrayKeysSet = new Set(newArrayKeys);
-		if (newArrayKeys.length !== newArrayKeysSet.size) throw new Error('"newArrayKeys" must have different values.');
-	}
-	else
-	{
-		newArrayKeys = arrayKeys;
-	}
-
-	if (!Array.isArray(obj)) throw new Error('Object is not an array.');
-	if (!obj[0]) throw new Error('obj must contain at least one object.');
+	newArrayKeys = combineArraysAndSeparateArraysCommonReturns_newArrayKeys(obj, newArrayKeys, arrayKeys);
 	const out = new Array(obj.length);
 	for (let index = 0; index < out.length; index++)
 	{
@@ -692,7 +686,7 @@ module.exports.separateArrays = function(obj, objArrayKey, arrayKeys, newArrayKe
 		if (!Array.isArray(objArray)) throw new Error('The specified property must be an array.');
 		for (let keyIndex = 0; keyIndex < arrayKeys.length; keyIndex++)
 		{
-			if (elem[newArrayKeys[keyIndex]] !== undefined) throw new Error(`Cannot use "${newArrayKeys[keyIndex]}" as a new array key because it already exists in an element of obj.`);
+			if (Object.hasOwn(elem, newArrayKeys[keyIndex])) throw new Error(`Cannot use "${newArrayKeys[keyIndex]}" as a new array key because it already exists in an element of obj.`);
 			const newObjArray = new Array(objArray.length);
 			out[index][newArrayKeys[keyIndex]] = newObjArray;
 			for (let i = 0; i < objArray.length; i++)
