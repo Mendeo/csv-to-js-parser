@@ -7,11 +7,9 @@ Converting csv files to an array of JavaScript objects and vice versa. Can group
 npm i csv-to-js-parser
 ```
 
-## Example
+## Usage
 
-The examples below show the resulting values. JavaScript object property order is not significant and may differ from the order shown.
-
-### csvToObj function
+### `csvToObj` function
 Suppose we have a table with customers and the goods they ordered in the store (Table 1).
 
 **Table 1**
@@ -28,9 +26,9 @@ Suppose we have a table with customers and the goods they ordered in the store (
 |      3      |      Eve      |        1        |      7     |    router    |  105  |  false |
 |      3      |      Eve      |        1        |      5     |    laptop    |  1200 |  false |
 
-Here, each customer has a unique identifier: "customer_id".
+Here, each customer has a unique identifier: `customer_id`.
 
-Table 1 has columns where repeated values occur in rows. For example, customer_id will be the same in the first four lines, as these lines describe the purchases of the same customer. In these situations, you usually don't need to convert each row to a separate JavaScript object, but it is necessary that there is one object per customer.
+Table 1 has columns where repeated values occur in rows. For example, `customer_id` will be the same in the first four lines, as these lines describe the purchases of the same customer. In these situations, you usually don't need to convert each row to a separate JavaScript object, but it is necessary that there is one object per customer.
 
 Using this module, you can convert the above table into an array, where each element of this array is a JavaScript object that describes the parameters of a particular customer and his purchase.
 
@@ -87,20 +85,20 @@ const description =
 let obj = csvToObj(data, ';', description);
 ```
 
-The csvToObj function accepts the following parameters:
-* data: csv table as a string.
+The `csvToObj` function accepts the following parameters:
+* `data`: csv table as a string.
+* `delimiter` [optional]: column separator in the input table. If not specified, then the default is comma ",".
+* `description` [optional]: description of the input table.
 
-* delimiter [optional]: column separator in the input table. If not specified, then the default is comma ",".
+The `description` object describes the input table:
+* `type`: describes the type of column values. Three options are supported: "number", "string" and "boolean".
+* `group`: the order of grouping. Have to be set only for the columns that need to be grouped. There must be at least one such column. The values of this property indicate the order in which the columns should be grouped in ascending order. For example columns with `group`: 1 are grouped first, then columns with `group`: 2 are grouped inside the first grouping and so on. You can perceive the `group` property in the same way as a "Group By" construct in SQL.
 
-* description [optional]: description of the input table.
+If the `description` parameter is not specified, then a string type is assigned to all columns of the input table and grouping is performed by all columns. This means that each row of the input table will be converted to a separate JavaScript object.
 
-The description object describes the input table:
-* type: describes the type of column values. Three options are supported: "number", "string" and "boolean".
-* group: the order of grouping. Have to be set only for the columns that need to be grouped. There must be at least one such column. The values of this property indicate the order in which the columns should be grouped in ascending order. For example columns with "group: 1" are grouped first, then columns with "group: 2" are grouped inside the first grouping and so on. You can perceive the group property in the same way as a "Group By" construct in SQL.
+If the `description` parameter is specified, only the columns specified in this parameter will be included in the output array of objects; the other columns will be ignored.
 
-If the description parameter is not specified, then a string type is assigned to all columns of the input table and grouping is performed by all columns. This means that each row of the input table will be converted to a separate JavaScript object.
-
-The delimiter and description parameters can be set in a different order: first description, then delimiter.
+The `delimiter` and `description` parameters can be set in a different order: first `description`, then `delimiter`.
 
 Consider another example where you can better see how grouping works. Let the input data be table 2.
 
@@ -129,7 +127,7 @@ Consider another example where you can better see how grouping works. Let the in
 | female | 33  |     14    |
 | female | 33  |     14    |
 
-We need to get an array of JavaScript objects in which the data from table 2 will be grouped first by age and then by sex. In this case, the description object will be as follows:
+We need to get an array of JavaScript objects in which the data from table 2 will be grouped first by age and then by sex. In this case, the `description` object will be as follows:
 
 ```javascript
 const description = 
@@ -140,7 +138,7 @@ const description =
 };
 ```
 
-The output from csvToObj function will be as follows:
+The output from `csvToObj` function will be as follows:
 
 ```javascript
 [
@@ -177,24 +175,24 @@ The output from csvToObj function will be as follows:
 ]
 ```
 
-### combineArrays function
+### `combineArrays` function
 
-You can notice that in the objects that the csvToObj function returns, the properties that are responsible for non-grouped columns contain arrays of the same length. Using the combineArrays function, you can convert these arrays to a single array of objects, which in some cases may be a more natural representation of data in JavaScript.
+You can notice that in the objects that the `csvToObj` function returns, the properties that are responsible for non-grouped columns contain arrays of the same length. Using the `combineArrays` function, you can convert these arrays to a single array of objects, which in some cases may be a more natural representation of data in JavaScript.
 
-The code for working with this function for the example from table 1:
+For example, let's return to Table 1 with customers. After running `csvToObj`, we have an array of objects, each of which has the properties `product`, `product_id`, `price` and `closed` - these are arrays of the same length. Therefore, let's combine these four arrays into a single array of objects `products`.
 
 ```javascript
 const combineArrays = require('csv-to-js-parser').combineArrays;
 obj = combineArrays(obj, 'products', ['product_id', 'product', 'price', 'closed'], ['product_id', 'name', 'price', 'closed']);
 ```
 
-The combineArrays function takes the following parameters:
-* obj: input array of objects (usually returned by csvToObj).
-* newKey: the name of the property in which the arrays will be combined.
-* arrayKeys: the names of the array properties in each input object.
-* newArrayKeys [optional]: the names of the corresponding properties inside the objects in the combined array. If omitted, arrayKeys are used.
+The `combineArrays` function takes the following parameters:
+* `obj`: input array of objects (usually returned by `csvToObj`).
+* `newKey`: the name of the property in which the arrays will be combined.
+* `arrayKeys`: the names of the array properties in each input object.
+* `newArrayKeys` [optional]: the names of the corresponding properties inside the objects in the combined array. If omitted, `arrayKeys` are used.
 
-The result of the combineArrays function for example from table 1 is shown below:
+The result of the `combineArrays` function for example from table 1 is shown below:
 
 ```javascript
 [
@@ -280,36 +278,36 @@ The result of the combineArrays function for example from table 1 is shown below
 ]
 ```
 
-### separateArrays function
+### `separateArrays` function
 
-To reverse conversion to an object with separate arrays, you can use the separateArrays function.
+To reverse conversion to an object with separate arrays, you can use the `separateArrays` function.
 
 ```javascript
 const separateArrays = require('csv-to-js-parser').separateArrays;
 obj = separateArrays(obj, 'products', ['product_id', 'name', 'price', 'closed'], ['product_id', 'product', 'price', 'closed']);
 ```
 
-In this function, parameters are similar to those used in combineArrays:
+In this function, parameters are similar to those used in `combineArrays`:
 
-* obj: input array of objects (usually returned by combineArrays).
-* objArrayKey: name of the property containing the array of objects.
-* arrayKeys: names of properties inside each object of that array, from which separate arrays will be created.
-* newArrayKeys [optional]: names of the resulting array properties in each output object. If omitted, arrayKeys are used.
+* `obj`: input array of objects (usually returned by `combineArrays`).
+* `objArrayKey`: name of the property containing the array of objects.
+* `arrayKeys`: names of properties inside each object of that array, from which separate arrays will be created.
+* `newArrayKeys` [optional]: names of the resulting array properties in each output object. If omitted, `arrayKeys` are used.
 
-The result of this function will be the initial array of objects obtained from csvToObj.
+The result of this function will be the initial array of objects obtained from `csvToObj`.
 
 ### Saving in JSON format
 
-To save objects from csvToObj or combineArrays functions to a file, you can use the built-in node.js function JSON.stringify().
+To save objects from `csvToObj` or `combineArrays` functions to a file, you can use the built-in node.js function `JSON.stringify()`.
 
 ```javascript
 const json = JSON.stringify(obj, null, ' ');
 fs.writeFileSync('data.json', json);
 ```
 
-### objToCsv function
+### `objToCsv` function
 
-You can use the objToCsv function to reverse convert an array of objects from csvToObj to CSV text format.
+You can use the `objToCsv` function to reverse convert an array of objects from `csvToObj` to CSV text format.
 
 ```javascript
 const objToCsv = require('csv-to-js-parser').objToCsv;
@@ -317,10 +315,10 @@ const csv = objToCsv(obj, ';');
 fs.writeFileSync('newData.csv', csv);
 ```
 
-The objToCsv function accepts the following parameters:
-* obj: input array of objects (the format must match the one returned by csvToObj).
-* delimiter [optional]: column delimiter in the output table. If not specified, then the default is comma ",".
-* rowDelimiter [optional]: rows separator. If not specified, then the default is "LF" (\n). For windows, it is reasonable to specify the "CRLF" delimiter (\r\n).
+The `objToCsv` function accepts the following parameters:
+* `obj`: input array of objects (the format must match the one returned by `csvToObj`).
+* `delimiter` [optional]: column delimiter in the output table. If not specified, then the default is comma ",".
+* `rowDelimiter` [optional]: rows separator. If not specified, then the default is "LF" (\n). For windows, it is reasonable to specify the "CRLF" delimiter (\r\n).
 
 ## MIT License
 https://github.com/Mendeo/csv-to-js-parser/blob/master/LICENSE
