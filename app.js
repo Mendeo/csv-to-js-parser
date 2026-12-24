@@ -611,6 +611,7 @@ module.exports.combineArrays = function(obj, newKey, arrayKeys, newArrayKeys)
 	{
 		out[index] = {};
 		const elem = obj[index];
+		if (elem[newKey] !== undefined) throw new Error(`The newKey value = "${newKey}" can't be used, because obj element already has such property`);
 		if (!Array.isArray(elem[arrayKeys[0]])) throw new Error('Object array property is not array');
 		let newKeyObj = new Array(elem[arrayKeys[0]].length);
 		for (let i = 0; i < newKeyObj.length; i++) newKeyObj[i] = {};
@@ -658,7 +659,8 @@ module.exports.separateArrays = function(obj, objArrayKey, arrayKeys, newArrayKe
 		if (!Array.isArray(objArray)) throw new Error('Object array property is not array');
 		for (let keyIndex = 0; keyIndex < arrayKeys.length; keyIndex++)
 		{
-			let newObjArray = new Array(objArray.length);
+			if (elem[newArrayKeys[keyIndex]] !== undefined) throw new Error(`The newArrayKeys array has element named "${newArrayKeys[keyIndex]}", but this property name alredy exists in obj element, so there is collision.`);
+			const newObjArray = new Array(objArray.length);
 			out[index][newArrayKeys[keyIndex]] = newObjArray;
 			for (let i = 0; i < objArray.length; i++)
 			{
