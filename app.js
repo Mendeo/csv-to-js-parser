@@ -533,20 +533,28 @@ module.exports.objToCsv = function(obj, delimiter, rowDelimiter)
 	//Body
 	for (let elem of obj)
 	{
+		if (Object.keys(elem).length !== keys.length) throw new Error('There is an element of obj with some extra property, so obj array has inconsistent shape.');
 		//Get max length of val arrays
-		let maxArrayLength = 0;
+		let arrayLength = -1;
 		for (let i = 0; i < keys.length; i++)
 		{
 			if (!isConstant[i])
 			{
 				let ln = elem[keys[i]].length;
-				if (maxArrayLength < ln) maxArrayLength = ln;
+				if (arrayLength === -1)
+				{
+					arrayLength = ln;
+				}
+				else if (arrayLength !== ln)
+				{
+					throw new Error('Array length in the array properties in obj element must be the same.');
+				}
 			}
 		}
 		//Filling rows
-		if (maxArrayLength) //have array properties
+		if (arrayLength > 0) //have array properties
 		{
-			for (let i = 0; i < maxArrayLength; i++)
+			for (let i = 0; i < arrayLength; i++)
 			{
 				for (let j = 0; j < keys.length; j++)
 				{
