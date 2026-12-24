@@ -538,6 +538,7 @@ module.exports.objToCsv = function(obj, delimiter, rowDelimiter)
 		let arrayLength = -1;
 		for (let i = 0; i < keys.length; i++)
 		{
+			if (elem[keys[i]] === undefined) throw new Error(`Can't find "${keys[i]}" in obj element, so obj shape is inconsitent.`);
 			if (!isConstant[i])
 			{
 				let ln = elem[keys[i]].length;

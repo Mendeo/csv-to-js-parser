@@ -842,6 +842,13 @@ describe('Other common tests', () =>
 		const csv = 'value\na\n"b"\ncc\n""\n""\n\n\n';
 		assert.deepStrictEqual(app.csvToObj(csv), [{ value: null }, { value: null }, { value: 'a' }, { value: 'b' }, { value: 'cc' }]);
 	});
+	it('should reject object with different property in objToCsv', () =>
+	{
+		assert.throws(
+			() => app.objToCsv([{ id: 1 }, { di: 2 }]),
+			/key|shape|consistent/i
+		);
+	});
 });
 
 //Function shows where difference between expected object and result object
