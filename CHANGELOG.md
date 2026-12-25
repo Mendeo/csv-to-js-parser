@@ -2,7 +2,7 @@
 
 ## 2.4.2
 
-- Updated the README and added a simple usage example at the beginning.
+- Updated the README: added a simple usage example at the beginning.
 
 ## 2.4.1
 
