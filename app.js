@@ -74,6 +74,7 @@ module.exports.csvToObj = function(data, param1, param2)
 	}
 
 	if (!delimiter) delimiter = ',';
+	if (delimiter.length !== 1) throw new Error('The column delimiter must be a single character.');
 
 	const parsedData = splitTiaQuotes(data, delimiter);
 	const header = parsedData[0];
@@ -303,7 +304,7 @@ module.exports.csvToObj = function(data, param1, param2)
 		let qPlaceClosed = -1;
 		let hasNotSpaceSymbolAfterClosingQuotes;
 		let lastQuotedRow = -1; // Required to prevent this row from being deleted.
-		const nonClosedQuoteErrorMesage = 'Not closed quote simbol \'"\' is not allowed in CSV field according to RFC 4180. To escape single quote simbol use \'""\'.';
+		const nonClosedQuoteErrorMessage = 'An unclosed double quote (") is not allowed in a CSV field according to RFC 4180. To escape a double quote within a quoted field, use "" (two double quotes).';
 		for (;;)
 		{
 			if (dPlace >= 0 && dPlace <= dOrnPlace) dPlace = data.indexOf(delimiter, dataIndex);
@@ -350,7 +351,7 @@ module.exports.csvToObj = function(data, param1, param2)
 				}
 				else // The last field has only one quote.
 				{
-					if (qPlaceOpen === dataIndex || qPlaceOpen === data.length - 1) throw new Error(nonClosedQuoteErrorMesage); //If quote opens in the end of field.
+					if (qPlaceOpen === dataIndex || qPlaceOpen === data.length - 1) throw new Error(nonClosedQuoteErrorMessage); // If a quote opens at the end of the field.
 					rowArray.push(data.slice(dataIndex, data.length));
 					addRowToArray();
 					break;
@@ -400,7 +401,7 @@ module.exports.csvToObj = function(data, param1, param2)
 							break;
 						}
 					}
-					if (qPlaceClosed === -1 || (dOrnPlace > 0 && qPlaceClosed > dOrnPlace)) throw new Error(nonClosedQuoteErrorMesage); //If qoute opens in start of field, but not closed.
+					if (qPlaceClosed === -1 || (dOrnPlace > 0 && qPlaceClosed > dOrnPlace)) throw new Error(nonClosedQuoteErrorMessage); // If a quote opens at the start of the field but is not closed.
 					hasNotSpaceSymbolAfterClosingQuotes = false;
 					for (let i = qPlaceClosed + 1; i < dOrnPlace; i++) // After the closing quote and before the delimiter, there are no space characters.
 					{
@@ -413,7 +414,7 @@ module.exports.csvToObj = function(data, param1, param2)
 					}
 					if (hasNotSpaceSymbolAfterClosingQuotes)
 					{
-						if (dOrnPlace > 0 && qPlaceClosed + 1 !== dOrnPlace) throw new Error(nonClosedQuoteErrorMesage); //If qoute opens in start of field, but not closed.
+						if (dOrnPlace > 0 && qPlaceClosed + 1 !== dOrnPlace) throw new Error(nonClosedQuoteErrorMessage); // If a quote opens at the start of the field but is not closed.
 						rowArray.push(data.slice(dataIndex, dOrnPlace));
 					}
 					else
@@ -426,7 +427,7 @@ module.exports.csvToObj = function(data, param1, param2)
 				}
 				else // The field has quotes but does not start with a quote.
 				{
-					if ((dPlace > 0 && qPlaceOpen === dPlace - 1) || qPlaceOpen === rnPlace - (data[rnPlace - 1] === '\r' ? 2 : 1)) throw new Error(nonClosedQuoteErrorMesage); //If quote opens in the end of field.
+					if ((dPlace > 0 && qPlaceOpen === dPlace - 1) || qPlaceOpen === rnPlace - (data[rnPlace - 1] === '\r' ? 2 : 1)) throw new Error(nonClosedQuoteErrorMessage); // If a quote opens at the end of the field.
 					addFieldWithNoQuotes();
 					dataIndex = dOrnPlace + 1;
 					addRowToArray();
@@ -515,6 +516,7 @@ module.exports.objToCsv = function(obj, delimiter, rowDelimiter)
 	if (!Array.isArray(obj)) throw new Error('obj must be an array.');
 	if (!obj[0]) throw new Error('obj must contain at least one object.');
 	if (!delimiter) delimiter = ',';
+	if (delimiter.length !== 1) throw new Error('The column delimiter must be a single character.');
 	if (!rowDelimiter)
 	{
 		rowDelimiter = '\n';
@@ -546,7 +548,7 @@ module.exports.objToCsv = function(obj, delimiter, rowDelimiter)
 		for (let i = 0; i < keys.length; i++)
 		{
 			if (elem[keys[i]] === undefined) throw new Error(`Cannot find "${keys[i]}" in an element of obj; object shapes are inconsistent.`);
-			if ((Array.isArray(elem[keys[i]]) && isConstant[i]) || (!Array.isArray(elem[keys[i]]) && !isConstant[i])) throw new Error(`The shape of "${keys[i]}" is inconsistent: it must be ${isConstant[i] ? 'scalar' : 'array'} in every element of the obj.`);
+			if ((Array.isArray(elem[keys[i]]) && isConstant[i]) || (!Array.isArray(elem[keys[i]]) && !isConstant[i])) throw new Error(`The shape of "${keys[i]}" is inconsistent: expected ${isConstant[i] ? 'a scalar value' : 'an array'} in every element of obj.`);
 			if (!isConstant[i])
 			{
 				let ln = elem[keys[i]].length;
@@ -617,7 +619,7 @@ function combineArraysAndSeparateArraysCommonReturns_newArrayKeys(obj, newArrayK
 	{
 		if (newArrayKeys.length !== arrayKeys.length) throw new Error('Parameters "arrayKeys" and "newArrayKeys" must have the same length.');
 		const newArrayKeysSet = new Set(newArrayKeys);
-		if (newArrayKeys.length !== newArrayKeysSet.size) throw new Error('"newArrayKeys" must have different values.');
+		if (newArrayKeys.length !== newArrayKeysSet.size) throw new Error('The values in "newArrayKeys" must be unique.');
 	}
 	else
 	{

@@ -87,7 +87,7 @@ let obj = csvToObj(data, ';', description);
 
 The `csvToObj` function accepts the following parameters:
 * `data`: csv table as a string.
-* `delimiter` [optional]: column separator in the input table. If not specified, then the default is comma ",".
+* `delimiter` [optional]: column separator in the input table. If not specified, then the default is comma ",". It must be a single character; multi-character delimiters are not supported and cause an error.
 * `description` [optional]: description of the input table.
 
 The `description` object describes the input table:
@@ -317,7 +317,7 @@ fs.writeFileSync('newData.csv', csv);
 
 The `objToCsv` function accepts the following parameters:
 * `obj`: input array of objects (the format must match the one returned by `csvToObj`).
-* `delimiter` [optional]: column delimiter in the output table. If not specified, then the default is comma ",".
+* `delimiter` [optional]: column delimiter in the output table. If not specified, then the default is comma ",". It must be a single character; multi-character delimiters are not supported and cause an error.
 * `rowDelimiter` [optional]: rows separator. If not specified, then the default is "LF" (\n). For windows, it is reasonable to specify the "CRLF" delimiter (\r\n).
 
 ## MIT License

@@ -40,6 +40,19 @@ describe('LLM: Additional input and conversion regressions', () =>
 		assertRowsEqual(app.csvToObj(csv), expected);
 	});
 
+	it('should reject multi-character column delimiters', () =>
+	{
+		const expectedError = /delimiter.*single character/i;
+		assert.throws(
+			() => app.csvToObj('a||b\n1||2\n', '||'),
+			expectedError
+		);
+		assert.throws(
+			() => app.objToCsv([{ a: '1', b: '2' }], '||'),
+			expectedError
+		);
+	});
+
 	it('should reject an unclosed quoted field', () =>
 	{
 		assert.throws(
