@@ -10,9 +10,42 @@ npm i csv-to-js-parser
 ## Usage
 
 ### `csvToObj` function
-Suppose we have a table with customers and the goods they ordered in the store (Table 1).
+
+**Let's first consider a simple case**
+
+Let's use a table in `data.csv`, where columns are separated by commas.
 
 **Table 1**
+
+|  name | age |
+|:-----:|:---:|
+| Alice | 30  |
+| Bob   | 25  |
+
+Read the CSV from a file and call `csvToObj` with only the CSV string as its argument:
+
+```javascript
+const fs = require('fs');
+const csvToObj = require('csv-to-js-parser').csvToObj;
+
+const data = fs.readFileSync('data.csv').toString();
+const result = csvToObj(data);
+```
+
+The result is:
+
+```javascript
+[
+  { name: 'Alice', age: '30' },
+  { name: 'Bob', age: '25' }
+]
+```
+
+**Now let's consider a more complex case with data grouping**
+
+Suppose we have a table with customers and the goods they ordered in the store (Table 2).
+
+**Table 2**
 
 | customer_id | customer_name | customer_status | product_id |   product    | price | closed |
 |:-----------:|:-------------:|:---------------:|:----------:|:------------:|:-----:|:------:|
@@ -28,7 +61,7 @@ Suppose we have a table with customers and the goods they ordered in the store (
 
 Here, each customer has a unique identifier: `customer_id`.
 
-Table 1 has columns where repeated values occur in rows. For example, `customer_id` will be the same in the first four lines, as these lines describe the purchases of the same customer. In these situations, you usually don't need to convert each row to a separate JavaScript object, but it is necessary that there is one object per customer.
+Table 2 has columns where repeated values occur in rows. For example, `customer_id` will be the same in the first four lines, as these lines describe the purchases of the same customer. In these situations, you usually don't need to convert each row to a separate JavaScript object, but it is necessary that there is one object per customer.
 
 Using this module, you can convert the above table into an array, where each element of this array is a JavaScript object that describes the parameters of a particular customer and his purchase.
 
@@ -100,9 +133,9 @@ If the `description` parameter is specified, only the columns specified in this 
 
 The `delimiter` and `description` parameters can be set in a different order: first `description`, then `delimiter`.
 
-Consider another example where you can better see how grouping works. Let the input data be table 2.
+Consider another example where you can better see how grouping works. Let the input data be table 3.
 
-**Table 2**
+**Table 3**
 
 |  sex   | age | person_id |
 |:------:|:---:|:---------:|
@@ -127,7 +160,7 @@ Consider another example where you can better see how grouping works. Let the in
 | female | 33  |     14    |
 | female | 33  |     14    |
 
-We need to get an array of JavaScript objects in which the data from table 2 will be grouped first by age and then by sex. In this case, the `description` object will be as follows:
+We need to get an array of JavaScript objects in which the data from table 3 will be grouped first by age and then by sex. In this case, the `description` object will be as follows:
 
 ```javascript
 const description = 
@@ -179,7 +212,7 @@ The output from `csvToObj` function will be as follows:
 
 You can notice that in the objects that the `csvToObj` function returns, the properties that are responsible for non-grouped columns contain arrays of the same length. Using the `combineArrays` function, you can convert these arrays to a single array of objects, which in some cases may be a more natural representation of data in JavaScript.
 
-For example, let's return to Table 1 with customers. After running `csvToObj`, we have an array of objects, each of which has the properties `product`, `product_id`, `price` and `closed` - these are arrays of the same length. Therefore, let's combine these four arrays into a single array of objects `products`.
+For example, let's return to Table 2 with customers. After running `csvToObj`, we have an array of objects, each of which has the properties `product`, `product_id`, `price` and `closed` - these are arrays of the same length. Therefore, let's combine these four arrays into a single array of objects `products`.
 
 ```javascript
 const combineArrays = require('csv-to-js-parser').combineArrays;
@@ -192,7 +225,7 @@ The `combineArrays` function takes the following parameters:
 * `arrayKeys`: the names of the array properties in each input object.
 * `newArrayKeys` [optional]: the names of the corresponding properties inside the objects in the combined array. If omitted, `arrayKeys` are used.
 
-The result of the `combineArrays` function for example from table 1 is shown below:
+The result of the `combineArrays` function for example from table 2 is shown below:
 
 ```javascript
 [
