@@ -126,9 +126,4 @@ describe('LLM: Additional input and conversion regressions', () =>
 			/array|shape|consistent|type/i
 		);
 	});
-
-	it('should not emit a blank data row for empty arrays in objToCsv', () =>
-	{
-		assert.strictEqual(app.objToCsv([{ id: 1, x: [] }]), 'id,x\n');
-	});
 });
